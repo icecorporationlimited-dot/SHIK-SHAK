@@ -9,6 +9,7 @@ const s = new Schema({
   institute: { type: String, required: true, trim: true, maxlength: 80 },
   exam: { type: String, enum: EXAMS, required: true },
   bio: { type: String, trim: true, maxlength: 500, default: "" },
+  photoUrl: { type: String, default: "", maxlength: 900000 },
   qualification: { type: String, trim: true, maxlength: 300, default: "" },
   experienceYears: { type: Number, min: 0, max: 60, default: 0 },
   specializations: { type: [String], default: [] },

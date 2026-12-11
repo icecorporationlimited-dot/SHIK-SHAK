@@ -1,0 +1,12 @@
+import {NextResponse} from "next/server";
+import {z} from "zod";
+import {db} from "@/lib/db";
+import {me} from "@/lib/session";
+import {User} from "@/models/User";
+import {Teacher} from "@/models/Teacher";
+const photo=z.string().max(850000).refine(v=>v===""||/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v));
+const schema=z.object({name:z.string().trim().min(2).max(40),profilePhoto:photo.optional(),bio:z.string().trim().max(500).optional().default(""),city:z.string().trim().max(60).optional().default(""),state:z.string().trim().max(60).optional().default(""),education:z.string().trim().max(200).optional().default("")}).strict();
+export async function GET(){const user=await me();if(!user)return NextResponse.json({error:"Login required."},{status:401});await db();const account=await User.findById(user.id).select("name email role profilePhoto bio city state education").lean();if(!account)return NextResponse.json({error:"Account not found."},{status:404});return NextResponse.json({...account,_id:String(account._id)});}
+export async function PATCH(req:Request){const user=await me();if(!user)return NextResponse.json({error:"Login required."},{status:401});const parsed=schema.safeParse(await req.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:parsed.error.issues[0]?.message||"Invalid profile details."},{status:400});await db();const data=parsed.data;const updated=await User.findByIdAndUpdate(user.id,{$set:data},{new:true,runValidators:true}).select("name email role profilePhoto bio city state education").lean();if(!updated)return NextResponse.json({error:"Account not found."},{status:404});
+if(user.role==="teacher"){const teacher=await Teacher.findOne({createdBy:user.id});if(teacher){teacher.name=data.name;teacher.nameKey=JSON.stringify([data.name.normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase(),teacher.subject,teacher.institute.normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase()]);teacher.bio=data.bio;teacher.city=data.city;teacher.state=data.state;if(data.profilePhoto!==undefined)teacher.photoUrl=data.profilePhoto;await teacher.save();}}
+return NextResponse.json({ok:true,account:{...updated,_id:String(updated._id)}});}

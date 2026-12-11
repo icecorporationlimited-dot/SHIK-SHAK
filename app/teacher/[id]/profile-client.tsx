@@ -218,7 +218,7 @@ export default function ProfileClient({
 
         <div className="profile-heading">
           <span className="eyebrow">SHIK-SHAK TEACHER PROFILE</span>
-          <h1>{t.name} {t.verified && <span className="verified-badge" title="Verified teacher">✓ Verified</span>}</h1>
+          <h1>{t.name} {t.verified && <span className="verified-badge" title="Verified teacher">✓</span>}</h1>
 
           <div className="tags">
             <span className="tag">{t.subject}</span>

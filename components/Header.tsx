@@ -12,7 +12,7 @@ export default function Header() {
   const role = (data?.user as { role?: string } | undefined)?.role;
   return <header className="top"><div className="top-in">
     <Link href="/" className="brand"><span className="mark">S</span><span>SHIK-SHAK</span></Link>
-    <nav className="nav"><div className="nav-links"><Link href="/">Explore</Link>{status === "authenticated" && role === "admin" && <Link href="/admin">Admin</Link>}</div>
+    <nav className="nav"><div className="nav-links"><Link href="/">Explore</Link>{status === "authenticated" && <Link href="/account">My account</Link>}{status === "authenticated" && role === "admin" && <Link href="/admin">Admin</Link>}</div>
       <button className="btn ghost sm" onClick={theme} aria-label="Toggle dark mode" title="Toggle theme">◐</button>
       {status === "authenticated" && <><span className="who">{data?.user?.name} · {role === "admin" ? "Admin" : role === "teacher" ? "Teacher" : "Student"}</span><button className="btn ghost sm" onClick={() => signOut({ callbackUrl: "/" })}>Logout</button></>}
       {status === "unauthenticated" && <><Link className="btn ghost sm" href="/login">Login</Link><Link className="btn sm" href="/register">Sign up</Link></>}

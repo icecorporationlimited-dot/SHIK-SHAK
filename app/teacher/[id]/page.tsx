@@ -63,6 +63,7 @@ async function TeacherProfileContent({ params }: TeacherProfilePageProps) {
       institute: t.institute,
       exam: t.exam,
       bio: t.bio || "",
+      photoUrl: t.photoUrl || "",
       verified: Boolean(t.verified),
       up: t.up || 0,
       down: t.down || 0,
