@@ -3,6 +3,6 @@ export type TeacherDetails = {
   languages: string[]; classLevels: string[]; teachingMode: "Online" | "Offline" | "Both";
   achievements: string; city: string; state: string; batchInfo: string; feeInfo: string; demoUrl: string;
 };
-export type T = { _id: string; name: string; subject: string; institute: string; exam: string; bio: string;
+export type T = { _id: string; name: string; subject: string; institute: string; exam: string; bio: string; verified?: boolean;
   up: number; down: number; score: number; total: number; avg: number; ratingCount: number; myVote: number } & Partial<TeacherDetails>;
 export type R = { id: string; name: string; stars: number; text: string; createdAt: string; mine: boolean };
