@@ -13,6 +13,7 @@ type TeacherData = {
   institute: string;
   exam: string;
   bio: string;
+  photoUrl: string;
   verified: boolean;
   up: number;
   down: number;
@@ -212,9 +213,7 @@ export default function ProfileClient({
       </button>
 
       <section className="profile-hero">
-        <div className="profile-avatar">
-          {t.name.charAt(0).toUpperCase()}
-        </div>
+        {t.photoUrl ? <img className="profile-avatar profile-avatar-image" src={t.photoUrl} alt={t.name} /> : <div className="profile-avatar">{t.name.charAt(0).toUpperCase()}</div>}
 
         <div className="profile-heading">
           <span className="eyebrow">SHIK-SHAK TEACHER PROFILE</span>
