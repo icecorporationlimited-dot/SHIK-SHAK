@@ -7,6 +7,8 @@ import { Vote } from "@/models/Vote";
 import { me } from "@/lib/session";
 import ProfileClient from "./profile-client";
 
+export const instant = false;
+
 type TeacherProfilePageProps = {
   params: Promise<{ id: string }>;
 };
