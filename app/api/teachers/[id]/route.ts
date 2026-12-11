@@ -50,8 +50,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!rate.allowed) return NextResponse.json({ error: "Too many profile updates. Try again later." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } });
   const existing = await Teacher.findById(id).select("createdBy");
   if (!existing) return NextResponse.json({ error: "Teacher not found." }, { status: 404 });
-  const isOwner = String(existing.createdBy) === String(user.id);
-  if (!isOwner && user.role !== "admin") return NextResponse.json({ error: "Only the profile owner or admin can edit these details." }, { status: 403 });
+  const isOwnerTeacher = String(existing.createdBy) === String(user.id) && user.role === "teacher";
+  if (!isOwnerTeacher && user.role !== "admin") return NextResponse.json({ error: "Only the teacher who owns this profile or an admin can edit these details." }, { status: 403 });
   const updated = await Teacher.findByIdAndUpdate(id, { $set: parsed.data }, { new: true, runValidators: true }).select("-createdBy -verifiedBy").lean();
   const { _id, ...details } = updated as any;
   return NextResponse.json({ ok: true, details });
