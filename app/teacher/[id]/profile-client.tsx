@@ -234,7 +234,8 @@ export default function ProfileClient({
         </button>
       </section>
 
-      <AdvancedTeacherDetails teacherId={t._id} initial={initial.details} canEdit={initial.canEdit} />
+      <AdvancedTeacherDetails teacherId={t._id} initial={initial.details} canEdit={initial.canEdit}
+        initialProfile={{ name: t.name, subject: t.subject, institute: t.institute, exam: t.exam, bio: t.bio }} />
 
       <section className="profile-stats">
         <div className="profile-stat">

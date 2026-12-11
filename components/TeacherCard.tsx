@@ -93,7 +93,7 @@ export default function TeacherCard({ t, onVote, onRefresh }: {
       <div className="cbody">
         <h3 className="tname">
           <button className="link" style={{ padding: 0, fontSize: "inherit", color: "inherit" }} onClick={() => router.push(`/teacher/${t._id}`)}>
-            {t.name} → {t.verified && <span className="verified-badge" title="Verified teacher">✓ Verified</span>}
+            {t.name} →
           </button>
         </h3>
         <div className="tags"><span className="tag">{t.subject}</span><span className="tag">{t.institute}</span><span className="tag">{t.exam}</span></div>

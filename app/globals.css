@@ -1117,5 +1117,3 @@ label {
 .advanced-empty { border:1px dashed var(--line); border-radius:12px; padding:16px; }
 .advanced-empty p { margin:4px 0; color:var(--mute); }
 @media(max-width:600px) { .advanced-grid { grid-template-columns:1fr; } .advanced-grid > .full { grid-column:auto; } }
-
-.verified-badge{display:inline-flex;align-items:center;gap:4px;margin-left:7px;padding:3px 8px;border-radius:999px;color:#1769c2;background:#e8f2ff;border:1px solid #c7ddfb;font-size:.68rem;font-weight:800;vertical-align:middle;white-space:nowrap}:root[data-theme="dark"] .verified-badge{color:#9bc7ff;background:#17304d;border-color:#2b527d}
