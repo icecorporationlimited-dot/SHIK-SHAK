@@ -1102,3 +1102,69 @@ label {
     flex: 1;
   }
 }
+
+/* Advanced teacher portfolio */
+.profile-cover {
+  position: relative;
+  overflow: hidden;
+  min-height: 265px;
+  display: flex;
+  align-items: end;
+  margin: 20px 0;
+  padding: 28px;
+  border-radius: 22px;
+  color: #fff;
+  background: linear-gradient(125deg, #142238, #147d75);
+  background-size: cover;
+  background-position: center;
+  box-shadow: var(--shadow);
+}
+.profile-cover-content {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  width: 100%;
+}
+.profile-cover .profile-heading { min-width: 220px; flex: 1; }
+.profile-cover .profile-heading h1 { color: #fff; }
+.profile-cover .profile-heading p { color: rgba(255,255,255,.84); }
+.profile-cover .eyebrow { color: #b6f0e6; }
+.profile-cover .tag { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.2); color: #fff; }
+.profile-avatar-photo {
+  background-size: cover;
+  background-position: center;
+  border: 3px solid rgba(255,255,255,.8);
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+}
+.profile-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.profile-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.profile-detail-grid .panel { margin-bottom: 0; }
+.profile-item { display: grid; gap: 2px; padding: 13px 0; border-top: 1px solid var(--line); }
+.profile-item span, .profile-item small { color: var(--mute); font-size: .84rem; }
+.profile-experience { display: block; color: var(--brand); font-size: 2rem; margin: 8px 0; }
+.profile-tags { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+.profile-batch-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.profile-batch { border: 1px solid var(--line); background: var(--surface-2); border-radius: 13px; padding: 15px; }
+.profile-batch h3 { margin: 10px 0 5px; font-size: 1.05rem; }
+.profile-batch p { color: var(--mute); font-size: .87rem; margin: 5px 0 12px; }
+.profile-batch-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.profile-status { border-radius: 99px; padding: 3px 9px; background: var(--chip); color: var(--mute); font-size: .72rem; font-weight: 750; }
+.profile-status.active { background: var(--brand-soft); color: var(--brand); }
+.profile-achievements { margin: 10px 0 0; padding-left: 20px; }
+.profile-achievements li { padding: 6px 0; }
+.profile-gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.profile-gallery figure { margin: 0; min-width: 0; }
+.profile-gallery-photo { aspect-ratio: 4/3; background-size: cover; background-position: center; background-color: var(--surface-2); border-radius: 12px; border: 1px solid var(--line); }
+.profile-gallery figcaption { color: var(--mute); font-size: .8rem; margin-top: 6px; }
+.profile-editor .grid2 { align-items: start; }
+.profile-editor textarea { min-height: 100px; }
+@media(max-width:700px) {
+  .profile-cover { min-height: 0; padding: 20px; }
+  .profile-cover-content { align-items: flex-start; }
+  .profile-cover .profile-heading { flex-basis: calc(100% - 100px); }
+  .profile-actions { width: 100%; }
+  .profile-actions .btn { flex: 1; }
+  .profile-detail-grid, .profile-batch-grid { grid-template-columns: 1fr; }
+  .profile-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

@@ -19,7 +19,7 @@ export default async function TeacherProfilePage({
   try {
     await db();
 
-    const t = await Teacher.findById(id).select("-createdBy").lean();
+    const t = await Teacher.findById(id).lean();
 
     if (!t) notFound();
 
@@ -36,6 +36,8 @@ export default async function TeacherProfilePage({
       myVote = vote?.value ?? 0;
     }
 
+    const userCanEdit = Boolean(user && (user.role === "admin" || String(t.createdBy) === user.id));
+
     const teacher = {
       _id: String(t._id),
       name: t.name,
@@ -43,6 +45,16 @@ export default async function TeacherProfilePage({
       institute: t.institute,
       exam: t.exam,
       bio: t.bio || "",
+      profilePhotoUrl: t.profilePhotoUrl || "",
+      coverPhotoUrl: t.coverPhotoUrl || "",
+      gallery: t.gallery || [],
+      qualifications: t.qualifications || [],
+      experienceYears: t.experienceYears || 0,
+      experienceSummary: t.experienceSummary || "",
+      batches: t.batches || [],
+      languages: t.languages || [],
+      achievements: t.achievements || [],
+      canEdit: userCanEdit,
       up: t.up || 0,
       down: t.down || 0,
       score: t.score || 0,
