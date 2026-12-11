@@ -331,7 +331,7 @@ export default function ProfileClient({
             <span className="eyebrow">COMMUNITY VOICES</span>
             <h2>Student reviews</h2>
           </div>
-          <span>{reviews.length} reviews</span>
+          <span>{reviews?.length ?? 0} reviews</span>
         </div>
 
         {reviewsLoading ? (
