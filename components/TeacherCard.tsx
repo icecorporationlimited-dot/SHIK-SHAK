@@ -91,7 +91,7 @@ export default function TeacherCard({ t, onVote, onRefresh }: {
         <button className={"vbtn d" + (t.myVote === -1 ? " on" : "")} aria-pressed={t.myVote === -1} aria-label="Downvote" onClick={() => onVote(t._id, t.myVote, -1)}>▼</button>
       </div>
       <div className="cbody">
-        <h3 className="tname">
+        <div className="teacher-card-heading">{t.photoUrl ? <img className="teacher-card-photo" src={t.photoUrl} alt={t.name} /> : <div className="teacher-card-photo teacher-card-fallback">{t.name.slice(0,1).toUpperCase()}</div>}<div><h3 className="tname">
           <button className="link" style={{ padding: 0, fontSize: "inherit", color: "inherit" }} onClick={() => router.push(`/teacher/${t._id}`)}>
             {t.name} {t.verified && <span className="verified-badge" title="Verified teacher" aria-label="Verified teacher">✓</span>}
           </button>
