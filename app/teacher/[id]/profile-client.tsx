@@ -144,21 +144,25 @@ export default function ProfileClient({
 
   async function deleteReview() {
     if (!confirm("Delete your review?")) return;
-
-    const r = await fetch(reviewUrl, { method: "DELETE" });
-
-    if (r.ok) {
+    setBusy(true);
+    try {
+      const r = await fetch(reviewUrl, { method: "DELETE" });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        setMessage(data.error || "Could not delete your review.");
+        return;
+      }
       await loadReviews();
-
-      const profile = await fetch(`/api/teachers/${t._id}`);
+      const profile = await fetch(`/api/teachers/${t._id}`, { cache: "no-store" });
       if (profile.ok) {
         const updated = await profile.json();
-        setT(old => ({
-          ...old,
-          avg: updated.avg,
-          ratingCount: updated.ratingCount,
-        }));
+        setT(old => ({ ...old, avg: updated.avg, ratingCount: updated.ratingCount }));
       }
+      setMessage("Review deleted.");
+    } catch {
+      setMessage("Network error. Could not delete your review.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -185,7 +189,7 @@ export default function ProfileClient({
     : 0;
 
   return (
-    <main className="shell profile-page">
+    <div className="profile-page">
       <button className="link" onClick={() => router.back()}>
         ← Back to Explore
       </button>
@@ -336,6 +340,6 @@ export default function ProfileClient({
           </article>
         ))}
       </section>
-    </main>
+    </div>
   );
 }

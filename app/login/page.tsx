@@ -11,10 +11,15 @@ export default function Login() {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setBusy(true); setErr("");
     const f = new FormData(e.currentTarget);
-    const r = await signIn("credentials", { email: f.get("email") as string, password: f.get("password") as string, redirect: false });
-    setBusy(false);
-    if (r?.error) setErr("Incorrect email or password.");
-    else { router.push("/"); router.refresh(); }
+    try {
+      const r = await signIn("credentials", { email: f.get("email") as string, password: f.get("password") as string, redirect: false });
+      if (r?.error) setErr("Incorrect email or password.");
+      else { router.push("/"); router.refresh(); }
+    } catch {
+      setErr("Unable to sign in right now. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
   return (
     <div className="auth panel">
