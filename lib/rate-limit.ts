@@ -1,9 +1,12 @@
 import { createHash } from "node:crypto";
 import { RateLimit } from "@/models/RateLimit";
 
-export function clientAddress(headers: Headers | Record<string, string | undefined>) {
-  const get = (name: string) =>
-    headers instanceof Headers ? headers.get(name) ?? undefined : headers[name];
+export function clientAddress(headers: Headers | Record<string, unknown> | undefined) {
+  const get = (name: string): string | undefined => {
+    if (!headers) return undefined;
+    const value = headers instanceof Headers ? headers.get(name) : headers[name];
+    return typeof value === "string" ? value : undefined;
+  };
 
   // Most reverse proxies append the connecting client address as the final
   // X-Forwarded-For entry. Configure the hosting proxy to overwrite this header.
