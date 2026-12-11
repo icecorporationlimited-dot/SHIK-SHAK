@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { me } from "@/lib/session";
+import { consumeRateLimit } from "@/lib/rate-limit";
 import { Teacher, SUBJECTS, EXAMS } from "@/models/Teacher";
 import { Vote } from "@/models/Vote";
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const SORTS: Record<string, Record<string, 1 | -1>> = {
-  top: { score: -1, up: -1 }, votes: { total: -1, score: -1 }, stars: { avg: -1, ratingCount: -1 }, new: { createdAt: -1 },
+  top: { score: -1, up: -1 }, votes: { total: -1, score: -1 },
+  stars: { avg: -1, ratingCount: -1 }, new: { createdAt: -1 },
 };
 
 export async function GET(req: Request) {
@@ -33,14 +35,39 @@ const schema = z.object({
 export async function POST(req: Request) {
   const u = await me();
   if (!u) return NextResponse.json({ error: "Pehle login karo." }, { status: 401 });
-  const p = schema.safeParse(await req.json().catch(() => null));
-  if (!p.success) return NextResponse.json({ error: "Form ki details sahi bharo." }, { status: 400 });
+  const parsed = schema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Form ki details sahi bharo." }, { status: 400 });
+
   await db();
-  const dup = await Teacher.findOne({
-    name: new RegExp("^" + esc(p.data.name) + "$", "i"), subject: p.data.subject,
-    institute: new RegExp("^" + esc(p.data.institute) + "$", "i"),
+  const rate = await consumeRateLimit("teacher-create", String(u.id), 5, 10 * 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Aapne bahut teachers add kiye hain. Thodi der baad try karo." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
+  const data = parsed.data;
+  const nameKey = [data.name, data.subject, data.institute]
+    .map((part) => part.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en"))
+    .join("|");
+
+  const duplicate = await Teacher.findOne({
+    name: new RegExp("^" + esc(data.name) + "$", "i"),
+    subject: data.subject,
+    institute: new RegExp("^" + esc(data.institute) + "$", "i"),
   });
-  if (dup) return NextResponse.json({ error: "Ye teacher pehle se registered hai.", id: String(dup._id) }, { status: 409 });
-  const t = await Teacher.create({ ...p.data, createdBy: u.id });
-  return NextResponse.json({ id: String(t._id) }, { status: 201 });
+  if (duplicate) {
+    return NextResponse.json({ error: "Ye teacher pehle se registered hai.", id: String(duplicate._id) }, { status: 409 });
+  }
+
+  try {
+    const teacher = await Teacher.create({ ...data, nameKey, createdBy: u.id });
+    return NextResponse.json({ id: String(teacher._id) }, { status: 201 });
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === 11000) {
+      return NextResponse.json({ error: "Ye teacher pehle se registered hai." }, { status: 409 });
+    }
+    throw error;
+  }
 }
