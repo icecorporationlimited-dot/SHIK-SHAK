@@ -1,0 +1,35 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { NextAuthOptions } from "next-auth";
+import Credentials from "next-auth/providers/credentials";
+import bcrypt from "bcryptjs";
+import { db } from "./db";
+import { User } from "@/models/User";
+
+export const authOptions: NextAuthOptions = {
+  session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 14 },
+  pages: { signIn: "/login" },
+  providers: [
+    Credentials({
+      name: "Email",
+      credentials: { email: {}, password: {} },
+      async authorize(c) {
+        if (!c?.email || !c?.password) return null;
+        await db();
+        const u = await User.findOne({ email: c.email.toLowerCase().trim() });
+        if (!u) return null;
+        const ok = await bcrypt.compare(c.password, u.passwordHash);
+        return ok ? ({ id: String(u._id), name: u.name, email: u.email, role: u.role } as any) : null;
+      },
+    }),
+  ],
+  callbacks: {
+    jwt({ token, user }) {
+      if (user) { token.id = user.id; token.role = (user as any).role; }
+      return token;
+    },
+    session({ session, token }) {
+      if (session.user) { (session.user as any).id = token.id; (session.user as any).role = token.role; }
+      return session;
+    },
+  },
+};
