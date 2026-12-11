@@ -288,7 +288,7 @@ export default function ProfileClient({ teacher: initial }: { teacher: TeacherDa
 
       <section className="profile-detail-grid">
         <div className="panel">
-          <span className="eyebrow">ACADEMIC BACKGROUND</span><h2>Qualifications</h2>
+          <span className="eyebrow">ACADEMIC BACKGROUND</span><h2>Qualifications</h2><p className="note">Qualifications and achievements are supplied by the profile owner and are not independently verified by SHIK-SHAK.</p>
           {t.qualifications?.length ? t.qualifications.map((q, i) => <div className="profile-item" key={i}><strong>{q.title}</strong><span>{q.institution}</span><small>{q.year}</small></div>) : <p className="note">Qualifications have not been added yet.</p>}
         </div>
         <div className="panel">
