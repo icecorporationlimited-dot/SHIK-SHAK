@@ -6,10 +6,15 @@ import { Teacher } from "@/models/Teacher";
 import { Vote } from "@/models/Vote";
 import { me } from "@/lib/session";
 
-const httpsUrl = z.string().trim().max(500).refine(
-  (value) => value === "" || /^https:\/\//i.test(value),
-  "Use a secure https:// image or website URL."
-);
+const httpsUrl = z.string().trim().max(500).refine((value) => {
+  if (!value) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}, "Use a valid secure https:// image or website URL.");
 
 const profileSchema = z.object({
   bio: z.string().trim().max(200),
