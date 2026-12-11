@@ -26,6 +26,13 @@ export async function POST(req: Request) {
 
   if (await User.exists({ email: p.data.email }))
     return NextResponse.json({ error: "Ye email pehle se registered hai." }, { status: 409 });
-  await User.create({ name: p.data.name, email: p.data.email, passwordHash: await bcrypt.hash(p.data.password, 12) });
+  try {
+    await User.create({ name: p.data.name, email: p.data.email, passwordHash: await bcrypt.hash(p.data.password, 12) });
+  } catch (error) {
+    if ((error as { code?: number }).code === 11000) {
+      return NextResponse.json({ error: "Ye email pehle se registered hai." }, { status: 409 });
+    }
+    throw error;
+  }
   return NextResponse.json({ ok: true }, { status: 201 });
 }
