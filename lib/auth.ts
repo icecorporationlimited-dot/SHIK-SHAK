@@ -4,6 +4,7 @@ import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { User } from "@/models/User";
+import { clientAddress, consumeRateLimit } from "@/lib/rate-limit";
 
 export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 14 },
@@ -12,9 +13,11 @@ export const authOptions: NextAuthOptions = {
     Credentials({
       name: "Email",
       credentials: { email: {}, password: {} },
-      async authorize(c) {
+      async authorize(c, req) {
         if (!c?.email || !c?.password) return null;
         await db();
+        const rate = await consumeRateLimit("login", clientAddress(req.headers), 20, 15 * 60 * 1000);
+        if (!rate.allowed) return null;
         const u = await User.findOne({ email: c.email.toLowerCase().trim() });
         if (!u) return null;
         const ok = await bcrypt.compare(c.password, u.passwordHash);

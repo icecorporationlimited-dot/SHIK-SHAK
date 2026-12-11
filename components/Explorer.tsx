@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
@@ -26,8 +26,17 @@ export default function Explorer() {
   const [err, setErr] = useState("");
   const [add, setAdd] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const requestId = useRef(0);
+
+  useEffect(() => {
+    const subject = new URLSearchParams(window.location.search).get("subject");
+    if (subject && (SUBJECTS as readonly string[]).includes(subject)) {
+      setF((current) => ({ ...current, subject }));
+    }
+  }, []);
 
   const load = useCallback(async () => {
+    const id = ++requestId.current;
     const p = new URLSearchParams();
 
     Object.entries(f).forEach(([key, value]) => {
@@ -36,20 +45,19 @@ export default function Explorer() {
 
     try {
       const r = await fetch("/api/teachers?" + p.toString());
-
-      if (!r.ok) {
-        throw new Error("Failed to fetch teachers");
-      }
+      if (!r.ok) throw new Error("Failed to fetch teachers");
 
       const data = await r.json();
-      setList(data);
-      setErr("");
+      if (id === requestId.current) {
+        setList(data);
+        setErr("");
+      }
     } catch {
-      setErr(
-        "Could not load data. Please check your internet and database connection."
-      );
+      if (id === requestId.current) {
+        setErr("Could not load data. Please check your internet and database connection.");
+      }
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, [f]);
 
@@ -108,6 +116,7 @@ export default function Explorer() {
 
   async function create(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
 
     if (status !== "authenticated") {
       router.push("/login");
@@ -119,7 +128,7 @@ export default function Explorer() {
 
     try {
       const fd = Object.fromEntries(
-        new FormData(e.currentTarget)
+        new FormData(form)
       );
 
       const r = await fetch("/api/teachers", {
@@ -138,7 +147,7 @@ export default function Explorer() {
       }
 
       setAdd(false);
-      e.currentTarget.reset();
+      form.reset();
 
       await load();
     } catch {

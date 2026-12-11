@@ -11,10 +11,27 @@ export default function Register() {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setBusy(true); setErr("");
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    const r = await fetch("/api/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(f) });
-    if (!r.ok) { setBusy(false); return setErr((await r.json()).error || "Sign up failed."); }
-    await signIn("credentials", { email: f.email, password: f.password, redirect: false });
-    router.push("/"); router.refresh();
+    try {
+      const r = await fetch("/api/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(f) });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        setErr(data.error || "Sign up failed.");
+        return;
+      }
+
+      const login = await signIn("credentials", { email: f.email, password: f.password, redirect: false });
+      if (login?.error) {
+        setErr("Account created. Please log in with your new credentials.");
+        router.push("/login");
+        return;
+      }
+      router.push("/");
+      router.refresh();
+    } catch {
+      setErr("Unable to create your account right now. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
   return (
     <div className="auth panel">

@@ -55,7 +55,7 @@ export default function Home() {
           ].map(([icon, name, desc]) => (
             <a
               key={name}
-              href={`#explore`}
+              href={`/?subject=${encodeURIComponent(name)}#explore`}
               className="subject-card"
             >
               <span className="subject-icon">{icon}</span>

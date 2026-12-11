@@ -32,8 +32,6 @@ export default function Header() {
         <nav className="nav">
           <div className="nav-links">
             <Link href="/">Explore</Link>
-            <Link href="/leaderboard">Leaderboard</Link>
-            <Link href="/compare">Compare</Link>
           </div>
 
           <button
