@@ -29,10 +29,18 @@ export async function consumeRateLimit(scope: string, identity: string, limit: n
 
   let record;
   try {
-    record = await RateLimit.findOneAndUpdate({ key }, pipeline, { new: true, upsert: true }).lean();
+    record = await RateLimit.findOneAndUpdate(
+      { key },
+      pipeline,
+      { new: true, upsert: true, updatePipeline: true },
+    ).lean();
   } catch (error) {
     if ((error as { code?: number }).code !== 11000) throw error;
-    record = await RateLimit.findOneAndUpdate({ key }, pipeline, { new: true, upsert: false }).lean();
+    record = await RateLimit.findOneAndUpdate(
+      { key },
+      pipeline,
+      { new: true, upsert: false, updatePipeline: true },
+    ).lean();
     if (!record) throw error;
   }
 
