@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import type { R } from "@/lib/types";
@@ -27,7 +27,9 @@ export default function ProfileClient({
   teacher: TeacherData;
 }) {
   const [t, setT] = useState(initial);
-  const [reviews, setReviews] = useState<R[]>([]);
+  const [reviews, setReviews] = useState<R[] | null>(null);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [reviewsError, setReviewsError] = useState(false);
   const [stars, setStars] = useState(0);
   const [reviewText, setReviewText] = useState("");
   const [message, setMessage] = useState("");
@@ -38,18 +40,25 @@ export default function ProfileClient({
 
   const reviewUrl = `/api/teachers/${t._id}/reviews`;
 
-  async function loadReviews() {
+  const loadReviews = useCallback(async () => {
+    setReviewsLoading(true);
+    setReviewsError(false);
     try {
-      const r = await fetch(reviewUrl, { cache: "no-store" });
-      if (r.ok) setReviews(await r.json());
+      const response = await fetch(reviewUrl, { cache: "no-store" });
+      if (!response.ok) throw new Error("Could not load reviews.");
+      const data: R[] = await response.json();
+      if (!Array.isArray(data)) throw new Error("Invalid reviews response.");
+      setReviews(data);
     } catch {
-      setMessage("Could not load reviews.");
+      setReviewsError(true);
+    } finally {
+      setReviewsLoading(false);
     }
-  }
+  }, [reviewUrl]);
 
   useEffect(() => {
-    loadReviews();
-  }, [reviewUrl]);
+    void loadReviews();
+  }, [loadReviews]);
 
   async function vote(value: 1 | -1) {
     if (status !== "authenticated") {
@@ -99,6 +108,10 @@ export default function ProfileClient({
 
     if (!stars) {
       setMessage("Select a star rating.");
+      return;
+    }
+    if (reviewText.trim().length < 5) {
+      setMessage("Write at least 5 characters.");
       return;
     }
 
@@ -282,6 +295,7 @@ export default function ProfileClient({
             <button
               key={n}
               type="button"
+              disabled={busy}
               className={n <= stars ? "on" : ""}
               onClick={() => setStars(n)}
               aria-label={`${n} stars`}
@@ -295,6 +309,7 @@ export default function ProfileClient({
           value={reviewText}
           onChange={e => setReviewText(e.target.value)}
           maxLength={500}
+          disabled={busy}
           placeholder="Share your honest experience with this teacher..."
         />
 
@@ -319,7 +334,11 @@ export default function ProfileClient({
           <span>{reviews.length} reviews</span>
         </div>
 
-        {reviews.length === 0 ? (
+        {reviewsLoading ? (
+          <p className="note">Loading reviews...</p>
+        ) : reviewsError ? (
+          <p className="note" role="alert">Could not load reviews. <button className="link" onClick={() => void loadReviews()}>Retry</button></p>
+        ) : !reviews || reviews.length === 0 ? (
           <p className="note">No reviews yet. Be the first!</p>
         ) : reviews.map(r => (
           <article className="rv" key={r.id}>
@@ -333,7 +352,7 @@ export default function ProfileClient({
             <p>{r.text}</p>
 
             {r.mine && (
-              <button className="link dng" onClick={deleteReview}>
+              <button className="link dng" onClick={deleteReview} disabled={busy}>
                 Delete my review
               </button>
             )}
