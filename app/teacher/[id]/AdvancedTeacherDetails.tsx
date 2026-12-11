@@ -7,8 +7,9 @@ const emptyDetails: TeacherDetails = {
 };
 function splitList(value: string) { return value.split(",").map((item) => item.trim()).filter(Boolean); }
 
-export default function AdvancedTeacherDetails({ teacherId, initial, canEdit }: {
-  teacherId: string; initial: Partial<TeacherDetails>; canEdit: boolean;
+type CoreProfile = { name: string; subject: string; institute: string; exam: string; bio: string };
+export default function AdvancedTeacherDetails({ teacherId, initial, canEdit, initialProfile }: {
+  teacherId: string; initial: Partial<TeacherDetails>; canEdit: boolean; initialProfile: CoreProfile;
 }) {
   const [details, setDetails] = useState<TeacherDetails>({ ...emptyDetails, ...initial });
   const [editing, setEditing] = useState(false);
@@ -18,7 +19,12 @@ export default function AdvancedTeacherDetails({ teacherId, initial, canEdit }: 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setMessage("");
     const form = new FormData(event.currentTarget);
-    const payload: TeacherDetails = {
+    const payload = {
+      name: String(form.get("name") || "").trim(),
+      subject: String(form.get("subject") || ""),
+      institute: String(form.get("institute") || "").trim(),
+      exam: String(form.get("exam") || ""),
+      bio: String(form.get("bio") || "").trim(),
       qualification: String(form.get("qualification") || "").trim(),
       experienceYears: Math.max(0, Math.min(60, Number(form.get("experienceYears") || 0))),
       specializations: splitList(String(form.get("specializations") || "")),
@@ -36,7 +42,7 @@ export default function AdvancedTeacherDetails({ teacherId, initial, canEdit }: 
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) { setMessage(data.error || "Could not save profile details."); return; }
-      setDetails(data.details); setEditing(false); setMessage("Advanced profile saved.");
+      setDetails(data.details); setEditing(false); setMessage("Profile saved."); window.location.reload();
     } catch { setMessage("Network error. Please try again."); }
     finally { setSaving(false); }
   }
@@ -51,6 +57,15 @@ export default function AdvancedTeacherDetails({ teacherId, initial, canEdit }: 
       {canEdit && !editing && <button className="btn ghost sm" type="button" onClick={() => setEditing(true)}>Edit details</button>}
     </div>
     {editing ? <form onSubmit={save}>
+      <h3>Public profile details</h3>
+      <div className="grid2">
+        <div><label htmlFor="teacher-edit-name">Name</label><input id="teacher-edit-name" name="name" required maxLength={60} defaultValue={initialProfile.name} /></div>
+        <div><label htmlFor="teacher-edit-subject">Subject</label><select id="teacher-edit-subject" name="subject" defaultValue={initialProfile.subject}>{["Physics","Organic Chemistry","Physical Chemistry","Inorganic Chemistry","Botany","Zoology","Maths"].map(x => <option key={x}>{x}</option>)}</select></div>
+        <div><label htmlFor="teacher-edit-institute">Institute / Channel</label><input id="teacher-edit-institute" name="institute" required maxLength={80} defaultValue={initialProfile.institute} /></div>
+        <div><label htmlFor="teacher-edit-exam">Exam</label><select id="teacher-edit-exam" name="exam" defaultValue={initialProfile.exam}>{["JEE","NEET","JEE + NEET"].map(x => <option key={x}>{x}</option>)}</select></div>
+        <div className="full"><label htmlFor="teacher-edit-bio">Introduction</label><textarea id="teacher-edit-bio" name="bio" maxLength={500} defaultValue={initialProfile.bio} /></div>
+      </div>
+      <h3>Advanced details</h3>
       <div className="grid2">
         <div className="full"><label htmlFor="adv-qualification">Qualifications / education</label><textarea id="adv-qualification" name="qualification" maxLength={300} defaultValue={details.qualification} placeholder="Degrees, certifications and academic background" /></div>
         <div><label htmlFor="adv-experience">Teaching experience (years)</label><input id="adv-experience" name="experienceYears" type="number" min="0" max="60" defaultValue={details.experienceYears} /></div>

@@ -10,7 +10,8 @@ import { SUBJECTS, EXAMS, INSTITUTES } from "@/lib/consts";
 import type { T } from "@/lib/types";
 
 export default function Explorer() {
-  const { status } = useSession();
+  const { status, data } = useSession();
+  const role = (data?.user as { role?: string } | undefined)?.role;
   const router = useRouter();
 
   const [f, setF] = useState({
@@ -175,17 +176,7 @@ export default function Explorer() {
           <p>Find and compare teachers across India's leading institutes.</p>
         </div>
 
-        <button
-          className="btn"
-          type="button"
-          onClick={() =>
-            status === "authenticated"
-              ? setAdd((value) => !value)
-              : router.push("/login")
-          }
-        >
-          {add ? "Close form" : "+ Add teacher"}
-        </button>
+        {role === "admin" && <button className="btn" type="button" onClick={() => setAdd((value) => !value)}>{add ? "Close form" : "+ Add teacher"}</button>}
       </div>
 
       {/* Filters */}
@@ -268,7 +259,7 @@ export default function Explorer() {
           </div>
 
           <p className="note">
-            Help students discover more teachers by adding their details.
+            Admin-only: add a teacher profile to the public directory.
           </p>
 
           <div className="grid2">
