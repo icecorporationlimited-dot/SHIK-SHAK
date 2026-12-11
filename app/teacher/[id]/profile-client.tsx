@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import type { R } from "@/lib/types";
+import type { R, TeacherDetails } from "@/lib/types";
+import AdvancedTeacherDetails from "./AdvancedTeacherDetails";
 
 type TeacherData = {
   _id: string;
@@ -19,6 +20,8 @@ type TeacherData = {
   avg: number;
   ratingCount: number;
   myVote: number;
+  canEdit: boolean;
+  details: TeacherDetails;
 };
 
 export default function ProfileClient({
@@ -229,6 +232,8 @@ export default function ProfileClient({
           ↗ Share Profile
         </button>
       </section>
+
+      <AdvancedTeacherDetails teacherId={t._id} initial={initial.details} canEdit={initial.canEdit} />
 
       <section className="profile-stats">
         <div className="profile-stat">

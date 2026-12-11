@@ -39,7 +39,7 @@ async function TeacherProfileContent({ params }: TeacherProfilePageProps) {
   try {
     await db();
 
-    const t = await Teacher.findById(id).select("-createdBy").lean();
+    const t = await Teacher.findById(id).lean();
 
     if (!t) notFound();
 
@@ -70,6 +70,14 @@ async function TeacherProfileContent({ params }: TeacherProfilePageProps) {
       avg: t.avg || 0,
       ratingCount: t.ratingCount || 0,
       myVote,
+      canEdit: Boolean(user && (String(t.createdBy) === String(user.id) || user.role === "admin")),
+      details: {
+        qualification: t.qualification || "", experienceYears: t.experienceYears || 0,
+        specializations: t.specializations || [], languages: t.languages || [],
+        classLevels: t.classLevels || [], teachingMode: t.teachingMode || "Both",
+        achievements: t.achievements || "", city: t.city || "", state: t.state || "",
+        batchInfo: t.batchInfo || "", feeInfo: t.feeInfo || "", demoUrl: t.demoUrl || "",
+      },
     };
 
     return <ProfileClient teacher={teacher} />;

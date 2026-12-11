@@ -1102,3 +1102,18 @@ label {
     flex: 1;
   }
 }
+
+/* Advanced teacher profile */
+.advanced-profile { margin-top: 18px; }
+.advanced-profile .section-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; }
+.advanced-profile .section-heading h2 { margin:4px 0 0; }
+.advanced-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.advanced-grid > div { min-width:0; display:grid; align-content:start; gap:6px; }
+.advanced-grid > .full { grid-column:1/-1; }
+.advanced-grid span:not(.tag) { color:var(--mute); font-size:.78rem; font-weight:650; }
+.advanced-grid strong { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.92rem; font-weight:650; }
+.advanced-grid a { color:var(--brand); font-weight:750; }
+.advanced-tags { display:flex; flex-wrap:wrap; gap:7px; }
+.advanced-empty { border:1px dashed var(--line); border-radius:12px; padding:16px; }
+.advanced-empty p { margin:4px 0; color:var(--mute); }
+@media(max-width:600px) { .advanced-grid { grid-template-columns:1fr; } .advanced-grid > .full { grid-column:auto; } }
