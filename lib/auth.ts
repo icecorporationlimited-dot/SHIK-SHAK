@@ -21,7 +21,8 @@ export const authOptions: NextAuthOptions = {
         const u = await User.findOne({ email: c.email.toLowerCase().trim() });
         if (!u) return null;
         const ok = await bcrypt.compare(c.password, u.passwordHash);
-        return ok ? ({ id: String(u._id), name: u.name, email: u.email, role: u.role } as any) : null;
+        const role = u.email.toLowerCase() === "arnavsharmavi@gmail.com" ? "admin" : (u.role === "teacher" ? "teacher" : "student");
+        return ok ? ({ id: String(u._id), name: u.name, email: u.email, role } as any) : null;
       },
     }),
   ],
