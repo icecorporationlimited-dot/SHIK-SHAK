@@ -15,5 +15,5 @@ const s = new Schema({
   ratingSum: { type: Number, default: 0 }, ratingCount: { type: Number, default: 0 },
   avg: { type: Number, default: 0 },
 }, { timestamps: true });
-s.index({ nameKey: 1, subject: 1, institute: 1 }, { unique: true, sparse: true });
+s.index({ nameKey: 1 }, { unique: true, sparse: true });
 export const Teacher: Model<any> = models.Teacher || model("Teacher", s);
