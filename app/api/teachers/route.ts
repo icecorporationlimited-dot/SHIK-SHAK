@@ -6,7 +6,8 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 import { Teacher, SUBJECTS, EXAMS } from "@/models/Teacher";
 import { Vote } from "@/models/Vote";
 
-const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const esc = (s: string) => s.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");
+const normalize = (value: string) => value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
 const SORTS: Record<string, Record<string, 1 | -1>> = {
   top: { score: -1, up: -1 }, votes: { total: -1, score: -1 },
   stars: { avg: -1, ratingCount: -1 }, new: { createdAt: -1 },
@@ -48,10 +49,7 @@ export async function POST(req: Request) {
   }
 
   const data = parsed.data;
-  const nameKey = [data.name, data.subject, data.institute]
-    .map((part) => part.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en"))
-    .join("|");
-
+  const nameKey = JSON.stringify([normalize(data.name), data.subject, normalize(data.institute)]);
   const duplicate = await Teacher.findOne({
     name: new RegExp("^" + esc(data.name) + "$", "i"),
     subject: data.subject,
