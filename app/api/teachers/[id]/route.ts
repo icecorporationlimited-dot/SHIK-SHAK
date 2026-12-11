@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { isValidObjectId } from "mongoose";
+import { z } from "zod";
 import { db } from "@/lib/db";
 import { Teacher } from "@/models/Teacher";
 import { Vote } from "@/models/Vote";
 import { me } from "@/lib/session";
+import { consumeRateLimit } from "@/lib/rate-limit";
 
 export async function GET(
   _: Request,
