@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { isValidObjectId } from "mongoose";
 import { db } from "@/lib/db";
@@ -6,12 +7,27 @@ import { Vote } from "@/models/Vote";
 import { me } from "@/lib/session";
 import ProfileClient from "./profile-client";
 
-
-export default async function TeacherProfilePage({
-  params,
-}: {
+type TeacherProfilePageProps = {
   params: Promise<{ id: string }>;
-}) {
+};
+
+function ProfileLoading() {
+  return (
+    <div className="shell" aria-live="polite">
+      <p>Loading teacher profile...</p>
+    </div>
+  );
+}
+
+export default function TeacherProfilePage({ params }: TeacherProfilePageProps) {
+  return (
+    <Suspense fallback={<ProfileLoading />}>
+      <TeacherProfileContent params={params} />
+    </Suspense>
+  );
+}
+
+async function TeacherProfileContent({ params }: TeacherProfilePageProps) {
   const { id } = await params;
 
   if (!isValidObjectId(id)) notFound();
@@ -57,6 +73,10 @@ export default async function TeacherProfilePage({
     if (error && typeof error === "object" && "digest" in error) {
       throw error;
     }
-    return <div className="shell"><h2>Unable to load profile. Please try again.</h2></div>;
+    return (
+      <div className="shell">
+        <h2>Unable to load profile. Please try again.</h2>
+      </div>
+    );
   }
 }
