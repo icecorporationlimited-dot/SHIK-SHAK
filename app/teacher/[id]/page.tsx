@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { isValidObjectId } from "mongoose";
 import { db } from "@/lib/db";
@@ -30,6 +31,7 @@ export default function TeacherProfilePage({ params }: TeacherProfilePageProps) 
 }
 
 async function TeacherProfileContent({ params }: TeacherProfilePageProps) {
+  await connection();
   const { id } = await params;
 
   if (!isValidObjectId(id)) notFound();
