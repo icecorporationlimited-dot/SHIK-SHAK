@@ -6,7 +6,6 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 import { Teacher, SUBJECTS, EXAMS } from "@/models/Teacher";
 import { Vote } from "@/models/Vote";
 const esc = (s: string) => s.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/{/g, "\\{").replace(/}/g, "\\}");
-const esc = (s: string) => s.replace(/[.*+?^$()|[\\]\\\\]/g, "\\const esc = (s: string) => s.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");").replace(/{/g, "\\{").replace(/}/g, "\\}");
 const normalize = (value: string) => value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
 const SORTS: Record<string, Record<string, 1 | -1>> = {
   top: { score: -1, up: -1 }, votes: { total: -1, score: -1 },
