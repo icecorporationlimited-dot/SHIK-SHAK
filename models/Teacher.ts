@@ -4,6 +4,7 @@ export const SUBJECTS = ["Physics","Organic Chemistry","Physical Chemistry","Ino
 export const EXAMS = ["JEE","NEET","JEE + NEET"] as const;
 const s = new Schema({
   name: { type: String, required: true, trim: true, maxlength: 60 },
+  nameKey: { type: String, required: true, select: false },
   subject: { type: String, enum: SUBJECTS, required: true, index: true },
   institute: { type: String, required: true, trim: true, maxlength: 40 },
   exam: { type: String, enum: EXAMS, required: true },
@@ -14,5 +15,5 @@ const s = new Schema({
   ratingSum: { type: Number, default: 0 }, ratingCount: { type: Number, default: 0 },
   avg: { type: Number, default: 0 },
 }, { timestamps: true });
-s.index({ name: 1, subject: 1, institute: 1 });
+s.index({ nameKey: 1, subject: 1, institute: 1 }, { unique: true, sparse: true });
 export const Teacher: Model<any> = models.Teacher || model("Teacher", s);
