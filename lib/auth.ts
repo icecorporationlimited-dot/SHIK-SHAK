@@ -29,10 +29,15 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     jwt({ token, user }) {
       if (user) { token.id = user.id; token.role = (user as any).role; }
+      // Promote the configured owner account on every token refresh, including older sessions.
+      if (String(token.email || "").toLowerCase() === "arnavsharmavi@gmail.com") token.role = "admin";
       return token;
     },
     session({ session, token }) {
-      if (session.user) { (session.user as any).id = token.id; (session.user as any).role = token.role; }
+      if (session.user) {
+        (session.user as any).id = token.id;
+        (session.user as any).role = String(token.email || session.user.email || "").toLowerCase() === "arnavsharmavi@gmail.com" ? "admin" : token.role;
+      }
       return session;
     },
   },
