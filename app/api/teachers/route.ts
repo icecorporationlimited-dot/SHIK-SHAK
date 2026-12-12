@@ -5,6 +5,7 @@ import { me } from "@/lib/session";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { Teacher, SUBJECTS, EXAMS } from "@/models/Teacher";
 import { Vote } from "@/models/Vote";
+import { Review } from "@/models/Review";
 const esc = (s: string) => s.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/{/g, "\\{").replace(/}/g, "\\}");
 const normalize = (value: string) => value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
 const SORTS: Record<string, Record<string, 1 | -1>> = {
@@ -13,7 +14,7 @@ const SORTS: Record<string, Record<string, 1 | -1>> = {
 };
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams;
-  const f: Record<string, unknown> = {};
+  const f: Record<string, unknown> = { isHidden: { $ne: true } };
   const subject = p.get("subject"), exam = p.get("exam"), inst = p.get("institute"), q = p.get("q")?.trim();
   if (subject && (SUBJECTS as readonly string[]).includes(subject)) f.subject = subject;
   if (exam && (EXAMS as readonly string[]).includes(exam)) f.exam = exam;
@@ -24,7 +25,15 @@ export async function GET(req: Request) {
   const u = await me();
   const mine = new Map<string, number>();
   if (u) (await Vote.find({ user: u.id, teacher: { $in: list.map((t) => t._id) } }).lean()).forEach((v) => mine.set(String(v.teacher), v.value));
-  return NextResponse.json(list.map((t) => ({ ...t, _id: String(t._id), createdBy: undefined, myVote: mine.get(String(t._id)) ?? 0 })));
+  const fiveStarRows = await Review.aggregate([
+    { $match: { teacher: { $in: list.map(t => t._id) }, stars: 5, isHidden: { $ne: true } } },
+    { $group: { _id: "$teacher", count: { $sum: 1 } } },
+  ]);
+  const fiveStarCounts = new Map<string, number>(fiveStarRows.map(row => [String(row._id), row.count]));
+  return NextResponse.json(list.map((t) => {
+    const fiveStarCount = fiveStarCounts.get(String(t._id)) ?? 0;
+    return { ...t, _id: String(t._id), createdBy: undefined, myVote: mine.get(String(t._id)) ?? 0, fiveStarCount, isGuru: fiveStarCount >= 20 };
+  }));
 }
 const schema = z.object({
   name: z.string().trim().min(2).max(60), subject: z.enum(SUBJECTS), exam: z.enum(EXAMS),

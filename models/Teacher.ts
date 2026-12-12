@@ -25,11 +25,12 @@ const s = new Schema({
   verified: { type: Boolean, default: false, index: true },
   verifiedAt: { type: Date, default: null },
   verifiedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
+  isHidden: { type: Boolean, default: false, index: true },
   createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
   up: { type: Number, default: 0 }, down: { type: Number, default: 0 },
   score: { type: Number, default: 0, index: true }, total: { type: Number, default: 0 },
   ratingSum: { type: Number, default: 0 }, ratingCount: { type: Number, default: 0 },
-  avg: { type: Number, default: 0 },
+  fiveStarCount: { type: Number, default: 0 }, avg: { type: Number, default: 0 },
 }, { timestamps: true });
 s.index({ nameKey: 1 }, { unique: true, sparse: true });
 export const Teacher: Model<any> = models.Teacher || model("Teacher", s);
