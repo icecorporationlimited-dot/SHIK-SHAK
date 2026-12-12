@@ -61,7 +61,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const next = { name: parsed.data.name ?? existing.name, subject: parsed.data.subject ?? existing.subject, institute: parsed.data.institute ?? existing.institute };
   const set = { ...parsed.data } as Record<string, unknown>;
   if (parsed.data.name !== undefined || parsed.data.subject !== undefined || parsed.data.institute !== undefined) {
-    const normalize = (value: string) => value.normalize("NFKC").trim().replace(/\\s+/g, " ").toLocaleLowerCase("en");
+    const normalize = (value: string) => value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
     set.nameKey = JSON.stringify([normalize(next.name), next.subject, normalize(next.institute)]);
   }
   const updated = await Teacher.findByIdAndUpdate(id, { $set: set }, { new: true, runValidators: true }).select("-createdBy -verifiedBy").lean();
