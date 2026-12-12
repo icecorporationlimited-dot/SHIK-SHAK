@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+const DEFAULT_TEACHER_AVATAR="https://i.ibb.co/xqzpx2fn/IMG-69b42ed4-386c-4fec-9f3f-b870a816faf7.jpg";
+const VERIFIED_BADGE="https://i.ibb.co/ds6Mpqgw/verified-symbol-icon.png";
 type Teacher = { _id: string; name: string; subject: string; institute: string; exam: string; verified: boolean; photoUrl?: string; email?: string };
 export default function AdminPage() {
   const { data, status } = useSession(); const router = useRouter();
@@ -40,7 +42,7 @@ export default function AdminPage() {
     {error && <div className="err" role="alert">{error}</div>}
     <div className="panel"><strong>{items.length} teacher profiles</strong><p className="note">Verified profiles display a green check badge. Admin can also upload or replace teacher profile photos.</p>
     {items.map(t => <article key={t._id} className="rv" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-      <div className="admin-teacher-row">{t.photoUrl ? <img className="teacher-card-photo" src={t.photoUrl} alt={t.name} /> : <div className="teacher-card-photo teacher-card-fallback">{t.name.slice(0,1).toUpperCase()}</div>}<div><strong>{t.name} {t.verified ? <span className="verified-badge" title="Verified teacher">✓ Verified</span> : <span className="tag">Pending verification</span>}</strong><div className="note">{t.subject} · {t.institute} · {t.exam}</div><label className="link">Add / change photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => void updatePhoto(t._id, e.target.files?.[0])} /></label></div></div>
+      <div className="admin-teacher-row"><img className="teacher-card-photo" src={t.photoUrl || DEFAULT_TEACHER_AVATAR} alt={t.name} /><div><strong>{t.name} {t.verified ? <img className="verified-badge-image" src={VERIFIED_BADGE} alt="Verified teacher" title="Verified teacher" /> : <span className="tag">Pending verification</span>}</strong><div className="note">{t.subject} · {t.institute} · {t.exam}</div><label className="link">Add / change photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => void updatePhoto(t._id, e.target.files?.[0])} /></label></div></div>
       <button className="btn sm" disabled={busy === t._id} onClick={() => void verify(t._id, !t.verified)}>{busy === t._id ? "Saving..." : t.verified ? "Remove verification" : "Verify teacher"}</button>
     </article>)}
     {!items.length && <p className="note">No teacher profiles found.</p>}</div>
