@@ -30,6 +30,7 @@ const updateSchema = z.object({
   qualification: detailsText(300).optional(),
   experienceYears: z.number().int().min(0).max(60).optional(),
   specializations: detailsList(10, 60).optional(),
+  bestFor: detailsList(8, 60).optional(),
   languages: detailsList(8, 40).optional(),
   classLevels: detailsList(8, 40).optional(),
   teachingMode: z.enum(["Online", "Offline", "Both"]).optional(),
