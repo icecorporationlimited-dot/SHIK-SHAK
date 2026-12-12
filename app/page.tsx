@@ -3,8 +3,8 @@ import Explorer from "@/components/Explorer";
 
 const subjects = [
   ["Physics", "Concepts, clarity and problem-solving", "01"],
-  ["Chemistry", "Build strong fundamentals", "02"],
-  ["Biology", "Learn with precision", "03"],
+  ["Organic Chemistry", "Build strong fundamentals", "02"],
+  ["Botany", "Learn with precision", "03"],
   ["Mathematics", "Reasoning beyond formulas", "04"],
 ];
 
@@ -32,7 +32,7 @@ export default function Home() {
           </div>
         </aside>
 
-        <main className="network-main">
+        <div className="network-main">
           <section className="welcome-panel">
             <div className="welcome-copy">
               <span className="eyebrow">THE LEARNING NETWORK</span>
