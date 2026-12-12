@@ -101,6 +101,7 @@ export default function TeacherCard({ t, onVote, onRefresh }: {
         </h3>
         <div className="tags"><span className="tag">{t.subject}</span><span className="tag">{t.institute}</span><span className="tag">{t.exam}</span></div>
         {t.bio && <p className="bio">{t.bio}</p>}
+        {t.bestFor && t.bestFor.length > 0 && <div className="teacher-best-for"><strong>Best for</strong><div className="advanced-tags">{t.bestFor.slice(0, 3).map((item) => <span className="tag" key={item}>{item}</span>)}{t.bestFor.length > 3 && <span className="tag">+{t.bestFor.length - 3}</span>}</div></div>}
         <div className="meter"><i style={{ width: (t.total ? pct : 50) + "%" }} /></div>
         <div className="meta">
           <span>{t.total ? `${pct}% liked it (${t.total} votes)` : "No votes yet"}</span>
