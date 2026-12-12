@@ -20,5 +20,5 @@ export const profileSuggestionChanges = z.object({
   achievements: text(600).optional(), previousInstitutes: z.array(institute).max(12).optional(),
   airProduced: z.array(air).max(30).optional(), city: text(60).optional(), state: text(60).optional(),
   batchInfo: text(300).optional(), feeInfo: text(120).optional(),
-  demoUrl: z.union([z.literal(""), z.string().url().max(300).refine(v => /^https?:\\/\\//i.test(v))]).optional(),
+  demoUrl: z.union([z.literal(""), z.string().url().max(300).refine(v => /^https?:\/\//i.test(v))]).optional(),
 }).strict().refine(v => Object.keys(v).length > 0, { message: "At least one field is required." });
