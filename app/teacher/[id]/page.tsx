@@ -8,6 +8,7 @@ import { Vote } from "@/models/Vote";
 import { Review } from "@/models/Review";
 import { me } from "@/lib/session";
 import ProfileClient from "./profile-client";
+import CareerAchievements from "./CareerAchievements";
 
 export const instant = false;
 type TeacherProfilePageProps = { params: Promise<{ id: string }> };
@@ -42,6 +43,8 @@ async function TeacherProfileContent({ params }: TeacherProfilePageProps) {
       up: t.up || 0, down: t.down || 0, score: t.score || 0, total: t.total || 0,
       avg: t.avg || 0, ratingCount: t.ratingCount || 0, myVote,
       canEdit: Boolean(user && (String(t.createdBy) === String(user.id) || user.role === "admin")),
+      previousInstitutes: (t.previousInstitutes || []).map((x:any) => ({ ...x, _id: String(x._id || "") })),
+      airProduced: (t.airProduced || []).map((x:any) => ({ ...x, _id: String(x._id || "") })),
       details: {
         qualification: t.qualification || "", experienceYears: t.experienceYears || 0,
         specializations: t.specializations || [], languages: t.languages || [],
@@ -50,7 +53,7 @@ async function TeacherProfileContent({ params }: TeacherProfilePageProps) {
         batchInfo: t.batchInfo || "", feeInfo: t.feeInfo || "", demoUrl: t.demoUrl || "",
       },
     };
-    return <ProfileClient teacher={teacher} />;
+    return <><ProfileClient teacher={teacher} /><CareerAchievements teacherId={teacher._id} canEdit={teacher.canEdit} initialInstitutes={teacher.previousInstitutes} initialAIR={teacher.airProduced} /></>;
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
     return <div className="shell"><h2>Unable to load profile. Please try again.</h2></div>;
