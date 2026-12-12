@@ -1488,3 +1488,10 @@ body{background:var(--ss-paper);color:var(--ss-ink);font-family:Inter,Arial,sans
   .ss-hero-index { left:18px; right:18px; }
   .ss-subject-card { min-height:145px; }
 }
+
+/* Teacher directory: best-for signal */
+.teacher-best-for{display:grid;gap:7px;margin:12px 0 4px}
+.teacher-best-for>strong{font-size:.68rem;letter-spacing:.04em;color:var(--mute)}
+.teacher-best-for .advanced-tags{gap:6px}
+.teacher-best-for .tag{font-size:.65rem;padding:4px 8px}
+.ss-discovery .teacher-best-for .tag{border-radius:2px}
