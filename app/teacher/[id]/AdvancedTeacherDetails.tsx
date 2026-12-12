@@ -30,6 +30,7 @@ export default function AdvancedTeacherDetails({ teacherId, initial, canEdit, in
       specializations: splitList(String(form.get("specializations") || "")),
       languages: splitList(String(form.get("languages") || "")),
       classLevels: splitList(String(form.get("classLevels") || "")),
+      bestFor: splitList(String(form.get("bestFor") || "")),
       teachingMode: (form.get("teachingMode") as TeacherDetails["teachingMode"]) || "Both",
       achievements: String(form.get("achievements") || "").trim(),
       city: String(form.get("city") || "").trim(), state: String(form.get("state") || "").trim(),
