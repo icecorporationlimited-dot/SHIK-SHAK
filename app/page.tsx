@@ -5,109 +5,53 @@ import Link from "next/link";
 import Explorer from "@/components/Explorer";
 
 const subjects = [
-  ["Physics", "Concepts, clarity and problem-solving", "01"],
-  ["Organic Chemistry", "Build strong fundamentals", "02"],
-  ["Botany", "Learn with precision", "03"],
-  ["Mathematics", "Reasoning beyond formulas", "04"],
+  { name: "Physics", note: "Understand the why, not just the formula", count: "01", symbol: "∿" },
+  { name: "Organic Chemistry", note: "Build concepts that stay with you", count: "02", symbol: "⌬" },
+  { name: "Botany", note: "Explore the science of living systems", count: "03", symbol: "✳" },
+  { name: "Maths", note: "Think clearly. Solve confidently.", count: "04", symbol: "∑" },
 ];
 
 export default function Home() {
   const { status } = useSession();
   const isAuthenticated = status === "authenticated";
+
   return (
-    <div className="network-page">
-      <div className="network-grid">
-        <aside className="network-sidebar" aria-label="Main navigation">
-          <div className="sidebar-block">
-            <span className="sidebar-label">YOUR SPACE</span>
-            <Link className="side-link active" href="/"><span className="side-icon">⌂</span> Home</Link>
-            <Link className="side-link" href="/#explore"><span className="side-icon">⌕</span> Discover teachers</Link>
-            {isAuthenticated && <Link className="side-link" href="/account"><span className="side-icon">◉</span> My account</Link>}
+    <div className="ss-home">
+      <section className="ss-hero">
+        <div className="ss-hero-copy">
+          <div className="ss-overline"><span className="ss-live-dot" /> THE PEOPLE BEHIND THE PROGRESS</div>
+          <h1>Find the teacher.<br /><em>Find your way.</em></h1>
+          <p className="ss-hero-intro">A better learning journey starts with people who know how to make things click. Discover educators, compare real experiences and find your learning community.</p>
+          <div className="ss-hero-actions">
+            <Link className="ss-button ss-button-light" href="#explore">Discover educators <span>↗</span></Link>
+            {isAuthenticated ? <Link className="ss-quiet-link" href="/account">Open my space →</Link> : status === "unauthenticated" ? <Link className="ss-quiet-link" href="/register">Join SHIK-SHAK →</Link> : null}
           </div>
-          <div className="sidebar-divider" />
-          <div className="sidebar-block">
-            <span className="sidebar-label">QUICK ACCESS</span>
-            <Link className="side-link" href="/#subjects"><span className="side-icon">▦</span> Browse subjects</Link>
-            {!isAuthenticated && status === "unauthenticated" && <Link className="side-link" href="/register"><span className="side-icon">＋</span> Join SHIK-SHAK</Link>}
-          </div>
-          <div className="sidebar-note">
-            <span className="sidebar-note-mark">S</span>
-            <strong>Learning moves forward together.</strong>
-            <p>A thoughtful community for students and educators.</p>
-          </div>
-        </aside>
-
-        <div className="network-main">
-          <section className="welcome-panel">
-            <div className="welcome-copy">
-              <span className="eyebrow">THE LEARNING NETWORK</span>
-              <h1>Better learning starts with the <em>right people.</em></h1>
-              <p>Meet educators, explore teaching expertise and make informed decisions about your learning journey.</p>
-              <div className="welcome-actions">
-                <Link className="btn" href="#explore">Explore teachers <span aria-hidden="true">→</span></Link>
-                {isAuthenticated ? <Link className="welcome-secondary" href="/account">Go to your account</Link> : status === "unauthenticated" ? <Link className="welcome-secondary" href="/register">Create your account</Link> : null}
-              </div>
-            </div>
-            <div className="welcome-aside" aria-hidden="true">
-              <div className="orbit orbit-one" />
-              <div className="orbit orbit-two" />
-              <div className="welcome-monogram">S<span>.</span></div>
-              <span className="orbit-caption">LEARN · CONNECT · GROW</span>
-            </div>
-          </section>
-
-          <section className="subject-section" id="subjects">
-            <div className="section-topline">
-              <div>
-                <span className="eyebrow">START WITH A SUBJECT</span>
-                <h2>Explore your interests</h2>
-              </div>
-              <span className="section-index">01 / DISCOVER</span>
-            </div>
-            <div className="subject-grid">
-              {subjects.map(([name, desc, number]) => (
-                <Link key={name} href={`/?subject=${encodeURIComponent(name)}#explore`} className="subject-card">
-                  <span className="subject-number">{number}</span>
-                  <span className="subject-card-title">{name}</span>
-                  <span className="subject-card-desc">{desc}</span>
-                  <span className="subject-arrow" aria-hidden="true">↗</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          <section className="directory-section" id="explore">
-            <Explorer />
-          </section>
+          <div className="ss-hero-proof"><div className="ss-proof-avatars"><span>A</span><span>S</span><span>R</span></div><span>A community built around better learning</span></div>
         </div>
-
-        <aside className="network-rail" aria-label="Community information">
-          <section className="rail-card rail-welcome">
-            <span className="rail-kicker">WELCOME TO SHIK-SHAK</span>
-            <h2>Knowledge is better when it is shared.</h2>
-            <p>A place to discover educators and learn from the experiences of other students.</p>
-            {isAuthenticated ? <Link href="/account" className="rail-text-link">Visit your account <span aria-hidden="true">→</span></Link> : status === "unauthenticated" ? <Link href="/register" className="rail-text-link">Be part of the community <span aria-hidden="true">→</span></Link> : null}
-          </section>
-
-          <section className="rail-card">
-            <div className="rail-heading">
-              <h3>Built around trust</h3>
-              <span className="trust-mark">✓</span>
-            </div>
-            <ul className="trust-list">
-              <li><span>01</span><div><strong>Verified educators</strong><small>Look for the verification badge on eligible profiles.</small></div></li>
-              <li><span>02</span><div><strong>Community feedback</strong><small>Explore student ratings and reviews.</small></div></li>
-              <li><span>03</span><div><strong>Informed choices</strong><small>Compare profiles before choosing a mentor.</small></div></li>
-            </ul>
-          </section>
-
-          <section className="rail-footer">
-            <span>SHIK-SHAK</span>
-            <p>Made for the people who teach and the people who learn.</p>
-            {isAuthenticated ? <Link href="/account">My account</Link> : status === "unauthenticated" ? <><Link href="/login">Sign in</Link><span className="rail-dot">·</span><Link href="/register">Join us</Link></> : null}
-          </section>
-        </aside>
-      </div>
+        <div className="ss-hero-art" aria-label="SHIK-SHAK learning community artwork">
+          <div className="ss-art-orbit ss-art-orbit-one" /><div className="ss-art-orbit ss-art-orbit-two" />
+          <div className="ss-art-stamp"><span>LEARN</span><b>✳</b><span>GROW</span></div>
+          <div className="ss-art-card ss-art-card-main"><small>YOUR NEXT CHAPTER</small><strong>Curiosity<br />looks good<br /><i>on you.</i></strong><span>SHIK-SHAK / 2026</span></div>
+          <div className="ss-art-card ss-art-card-note"><span className="ss-note-icon">↗</span><b>Good teachers<br />change everything.</b><small>START EXPLORING</small></div>
+          <div className="ss-art-spark ss-spark-a">✳</div><div className="ss-art-spark ss-spark-b">✦</div>
+        </div>
+        <div className="ss-hero-index"><span>01</span><span>DISCOVER / CONNECT / GROW</span></div>
+      </section>
+      <section className="ss-marquee" aria-label="Platform values"><div>TEACHERS WHO INSPIRE <span>✳</span> STUDENTS WHO QUESTION <span>✳</span> LEARNING THAT LASTS <span>✳</span></div></section>
+      <section className="ss-subjects" id="subjects">
+        <div className="ss-section-heading"><div><span className="ss-kicker">A GOOD PLACE TO BEGIN</span><h2>Follow your <em>curiosity.</em></h2></div><p>Explore the subjects you love and meet educators who bring them to life.</p></div>
+        <div className="ss-subject-grid">
+          {subjects.map((subject) => <Link key={subject.name} href={"/?subject=" + encodeURIComponent(subject.name) + "#explore"} className="ss-subject-card">
+            <span className="ss-subject-count">{subject.count} / SUBJECT</span><span className="ss-subject-symbol">{subject.symbol}</span><strong>{subject.name}</strong><span className="ss-subject-note">{subject.note}</span><span className="ss-subject-arrow">↗</span>
+          </Link>)}
+        </div>
+      </section>
+      <section className="ss-manifesto"><span className="ss-kicker">NOT JUST ANOTHER DIRECTORY</span><p>Because choosing a teacher is not a small decision. <em>It deserves a little more thought.</em></p><div className="ss-manifesto-points"><span><b>01</b> Real educator profiles</span><span><b>02</b> Student-led feedback</span><span><b>03</b> A community that learns</span></div></section>
+      <section className="ss-discovery" id="explore">
+        <div className="ss-discovery-top"><div><span className="ss-kicker">THE SHIK-SHAK DIRECTORY</span><h2>Meet your next <em>mentor.</em></h2><p>Search, compare and discover educators across subjects and institutes.</p></div><span className="ss-side-note">GOOD PEOPLE.<br />GOOD QUESTIONS.<br />BETTER LEARNING.</span></div>
+        <Explorer />
+      </section>
+      <section className="ss-bottom-cta"><div><span className="ss-kicker">YOUR JOURNEY STARTS HERE</span><h2>There is a whole world<br />of learning <em>out there.</em></h2></div><div className="ss-cta-action">{isAuthenticated ? <Link className="ss-button ss-button-dark" href="/account">Go to my account ↗</Link> : status === "unauthenticated" ? <Link className="ss-button ss-button-dark" href="/register">Become part of it ↗</Link> : null}<span>SHIK-SHAK / THE LEARNING NETWORK</span></div></section>
     </div>
   );
 }

@@ -7,11 +7,11 @@ import Header from "@/components/Header";
 
 export const metadata: Metadata = {
   title: {
-    default: "SHIK-SHAK | Find Your Perfect Teacher",
+    default: "SHIK-SHAK — Find the teacher. Find your way.",
     template: "%s | SHIK-SHAK",
   },
   description:
-    "Discover, compare and review JEE and NEET teachers. Find the right teacher through real student experiences.",
+    "Discover educators, compare real student experiences and find your learning community on SHIK-SHAK.",
   applicationName: "SHIK-SHAK",
   keywords: [
     "SHIK-SHAK",
