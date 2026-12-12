@@ -24,7 +24,7 @@ export default function Home() {
           <p className="ss-hero-intro">A better learning journey starts with people who know how to make things click. Discover educators, compare real experiences and find your learning community.</p>
           <div className="ss-hero-actions">
             <Link className="ss-button ss-button-light" href="#explore">Discover educators <span>↗</span></Link>
-            {isAuthenticated ? <Link className="ss-quiet-link" href="/account">Open my space →</Link> : status === "unauthenticated" ? <Link className="ss-quiet-link" href="/register">Join SHIK-SHAK →</Link> : null}
+            {isAuthenticated ? <Link className="ss-quiet-link" href="/account">Open my space →</Link> : status === "unauthenticated" ? <Link className="ss-quiet-link" href="/register">Join SHIK-SHAK →</Link> : null}<Link className="ss-quiet-link" href="/add-teacher">+ Suggest a teacher</Link>
           </div>
           <div className="ss-hero-proof"><div className="ss-proof-avatars"><span>A</span><span>S</span><span>R</span></div><span>A community built around better learning</span></div>
         </div>
