@@ -38,6 +38,8 @@ const updateSchema = z.object({
   classLevels: detailsList(8, 40).optional(),
   teachingMode: z.enum(["Online", "Offline", "Both"]).optional(),
   achievements: detailsText(600).optional(),
+  previousInstitutes: z.array(z.object({ name: detailsText(100).min(2), designation: detailsText(80).optional().default(""), subject: detailsText(80).optional().default(""), fromYear: z.number().int().min(1950).max(2100).optional(), toYear: z.number().int().min(1950).max(2100).optional(), currentlyWorking: z.boolean().optional().default(false) }).strict()).max(12).optional(),
+  airProduced: z.array(z.object({ exam: detailsText(80).min(2), rank: z.number().int().min(1).max(1000000), year: z.number().int().min(1950).max(2100), studentName: detailsText(80).optional().default(""), note: detailsText(180).optional().default("") }).strict()).max(30).optional(),
   city: detailsText(60).optional(), state: detailsText(60).optional(),
   batchInfo: detailsText(300).optional(), feeInfo: detailsText(120).optional(),
   demoUrl: z.union([z.literal(""), z.string().url().max(300).refine((v) => /^https?:\/\//i.test(v))]).optional(),
