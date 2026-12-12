@@ -1,6 +1,6 @@
 export type TeacherDetails = {
   qualification: string; experienceYears: number; specializations: string[];
-  languages: string[]; classLevels: string[]; teachingMode: "Online" | "Offline" | "Both";
+  languages: string[]; classLevels: string[]; bestFor: string[]; teachingMode: "Online" | "Offline" | "Both";
   achievements: string; city: string; state: string; batchInfo: string; feeInfo: string; demoUrl: string;
 };
 export type T = { _id: string; name: string; subject: string; institute: string; exam: string; bio: string; photoUrl?: string; verified?: boolean;
