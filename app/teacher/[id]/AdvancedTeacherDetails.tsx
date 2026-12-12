@@ -49,7 +49,7 @@ export default function AdvancedTeacherDetails({ teacherId, initial, canEdit, in
   }
 
   const hasDetails = Boolean(details.qualification || details.experienceYears || details.specializations.length ||
-    details.languages.length || details.classLevels.length || details.achievements || details.city ||
+    details.languages.length || details.classLevels.length || details.bestFor.length || details.achievements || details.city ||
     details.state || details.batchInfo || details.feeInfo || details.demoUrl);
 
   return <section className="panel advanced-profile">
