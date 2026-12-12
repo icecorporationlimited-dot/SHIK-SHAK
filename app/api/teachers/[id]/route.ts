@@ -4,21 +4,25 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { Teacher, SUBJECTS, EXAMS } from "@/models/Teacher";
 import { Vote } from "@/models/Vote";
+import { Review } from "@/models/Review";
 import { me } from "@/lib/session";
 import { consumeRateLimit } from "@/lib/rate-limit";
+
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     if (!isValidObjectId(id)) return NextResponse.json({ error: "Invalid teacher ID" }, { status: 400 });
     await db();
-    const teacher = await Teacher.findById(id).select("-createdBy -verifiedBy").lean();
+    const teacher = await Teacher.findOne({ _id: id, isHidden: { $ne: true } }).select("-createdBy -verifiedBy").lean();
     if (!teacher) return NextResponse.json({ error: "Teacher not found" }, { status: 404 });
     const user = await me();
     let myVote = 0;
     if (user) { const vote = await Vote.findOne({ teacher: id, user: user.id }).lean(); myVote = vote?.value ?? 0; }
-    return NextResponse.json({ ...teacher, _id: String(teacher._id), myVote });
+    const fiveStarCount = await Review.countDocuments({ teacher: id, stars: 5, isHidden: { $ne: true } });
+    return NextResponse.json({ ...teacher, _id: String(teacher._id), myVote, fiveStarCount, isGuru: fiveStarCount >= 20 });
   } catch { return NextResponse.json({ error: "Could not load teacher profile" }, { status: 500 }); }
 }
+
 const detailsText = (max: number) => z.string().trim().max(max);
 const detailsList = (maxItems: number, maxLength: number) => z.array(z.string().trim().min(1).max(maxLength)).max(maxItems);
 const updateSchema = z.object({
@@ -38,6 +42,7 @@ const updateSchema = z.object({
   batchInfo: detailsText(300).optional(), feeInfo: detailsText(120).optional(),
   demoUrl: z.union([z.literal(""), z.string().url().max(300).refine((v) => /^https?:\/\//i.test(v))]).optional(),
 }).strict();
+
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!isValidObjectId(id)) return NextResponse.json({ error: "Invalid teacher ID" }, { status: 400 });
