@@ -6,9 +6,9 @@ import Explorer from "@/components/Explorer";
 
 const subjects = [
   { name: "Physics", note: "Understand the why, not just the formula", count: "01", symbol: "∿" },
-  { name: "Chemistry", note: "Build concepts that stay with you", count: "02", symbol: "⌬" },
-  { name: "Biology", note: "Explore the science of living systems", count: "03", symbol: "✳" },
-  { name: "Mathematics", note: "Think clearly. Solve confidently.", count: "04", symbol: "∑" },
+  { name: "Organic Chemistry", note: "Build concepts that stay with you", count: "02", symbol: "⌬" },
+  { name: "Botany", note: "Explore the science of living systems", count: "03", symbol: "✳" },
+  { name: "Maths", note: "Think clearly. Solve confidently.", count: "04", symbol: "∑" },
 ];
 
 export default function Home() {
