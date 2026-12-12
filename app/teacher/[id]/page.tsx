@@ -42,7 +42,7 @@ async function TeacherProfileContent({ params }: TeacherProfilePageProps) {
       isGuru: fiveStarCount >= 20, fiveStarCount,
       up: t.up || 0, down: t.down || 0, score: t.score || 0, total: t.total || 0,
       avg: t.avg || 0, ratingCount: t.ratingCount || 0, myVote,
-      canEdit: Boolean(user && (String(t.createdBy) === String(user.id) || user.role === "admin")),
+      canEdit: Boolean(user && user.role === "admin"),
       previousInstitutes: (t.previousInstitutes || []).map((x:any) => ({ ...x, _id: String(x._id || "") })),
       airProduced: (t.airProduced || []).map((x:any) => ({ ...x, _id: String(x._id || "") })),
       details: {
