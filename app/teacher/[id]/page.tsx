@@ -76,7 +76,7 @@ async function TeacherProfileContent({ params }: TeacherProfilePageProps) {
       details: {
         qualification: t.qualification || "", experienceYears: t.experienceYears || 0,
         specializations: t.specializations || [], languages: t.languages || [],
-        classLevels: t.classLevels || [], teachingMode: t.teachingMode || "Both",
+        classLevels: t.classLevels || [], bestFor: t.bestFor || [], teachingMode: t.teachingMode || "Both",
         achievements: t.achievements || "", city: t.city || "", state: t.state || "",
         batchInfo: t.batchInfo || "", feeInfo: t.feeInfo || "", demoUrl: t.demoUrl || "",
       },
