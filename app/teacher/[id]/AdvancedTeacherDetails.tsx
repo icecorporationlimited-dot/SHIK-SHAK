@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { TeacherDetails } from "@/lib/types";
 const emptyDetails: TeacherDetails = {
-  qualification: "", experienceYears: 0, specializations: [], languages: [], classLevels: [],
+  qualification: "", experienceYears: 0, specializations: [], languages: [], classLevels: [], bestFor: [],
   teachingMode: "Both", achievements: "", city: "", state: "", batchInfo: "", feeInfo: "", demoUrl: "",
 };
 function splitList(value: string) { return value.split(",").map((item) => item.trim()).filter(Boolean); }
