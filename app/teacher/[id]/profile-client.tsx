@@ -6,6 +6,9 @@ import { useSession } from "next-auth/react";
 import type { R, TeacherDetails } from "@/lib/types";
 import AdvancedTeacherDetails from "./AdvancedTeacherDetails";
 
+const DEFAULT_TEACHER_AVATAR = "${urls.teacher}";
+const VERIFIED_BADGE = "${urls.verified}";
+
 type TeacherData = {
   _id: string;
   name: string;
@@ -213,11 +216,11 @@ export default function ProfileClient({
       </button>
 
       <section className="profile-hero">
-        {t.photoUrl ? <img className="profile-avatar profile-avatar-image" src={t.photoUrl} alt={t.name} /> : <div className="profile-avatar">{t.name.charAt(0).toUpperCase()}</div>}
+        <img className="profile-avatar profile-avatar-image" src={t.photoUrl || DEFAULT_TEACHER_AVATAR} alt={t.name} />
 
         <div className="profile-heading">
           <span className="eyebrow">SHIK-SHAK TEACHER PROFILE</span>
-          <h1>{t.name} {t.verified && <span className="verified-badge" title="Verified teacher">✓</span>}</h1>
+          <h1>{t.name} {t.verified && <img className="verified-badge-image" src={VERIFIED_BADGE} alt="Verified teacher" title="Verified teacher" />}</h1>
 
           <div className="tags">
             <span className="tag">{t.subject}</span>
