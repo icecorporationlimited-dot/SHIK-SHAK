@@ -128,6 +128,8 @@ export default function ProfileClient({ teacher: initial }: { teacher: TeacherDa
       <AdvancedTeacherDetails teacherId={t._id} initial={initial.details} canEdit={initial.canEdit}
         initialProfile={{ name: t.name, subject: t.subject, institute: t.institute, exam: t.exam, bio: t.bio }} />
 
+      <SuggestProfileEdit teacherId={t._id} />
+
       <section className="profile-stats">
         <div className="profile-stat"><span>Community Score</span><strong>{t.score}</strong></div>
         <div className="profile-stat"><span>Average Rating</span><strong>{t.ratingCount ? t.avg.toFixed(1) + "/5" : "—"}</strong></div>
