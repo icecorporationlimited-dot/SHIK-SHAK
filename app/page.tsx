@@ -11,7 +11,9 @@ const subjects = [
   ["Mathematics", "Reasoning beyond formulas", "04"],
 ];
 
-export default function Home() {\n  const { status } = useSession();\n  const isAuthenticated = status === "authenticated";
+export default function Home() {
+  const { status } = useSession();
+  const isAuthenticated = status === "authenticated";
   return (
     <div className="network-page">
       <div className="network-grid">
