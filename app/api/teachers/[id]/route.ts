@@ -56,9 +56,15 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   await db();
   const rate = await consumeRateLimit("teacher-profile-edit", String(user.id), 10, 10 * 60_000);
   if (!rate.allowed) return NextResponse.json({ error: "Too many profile updates. Try again later." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } });
-  const existing = await Teacher.findById(id).select("_id");
+  const existing = await Teacher.findById(id).select("name subject institute");
   if (!existing) return NextResponse.json({ error: "Teacher not found." }, { status: 404 });
-  const updated = await Teacher.findByIdAndUpdate(id, { $set: parsed.data }, { new: true, runValidators: true }).select("-createdBy -verifiedBy").lean();
+  const next = { name: parsed.data.name ?? existing.name, subject: parsed.data.subject ?? existing.subject, institute: parsed.data.institute ?? existing.institute };
+  const set = { ...parsed.data } as Record<string, unknown>;
+  if (parsed.data.name !== undefined || parsed.data.subject !== undefined || parsed.data.institute !== undefined) {
+    const normalize = (value: string) => value.normalize("NFKC").trim().replace(/\\s+/g, " ").toLocaleLowerCase("en");
+    set.nameKey = JSON.stringify([normalize(next.name), next.subject, normalize(next.institute)]);
+  }
+  const updated = await Teacher.findByIdAndUpdate(id, { $set: set }, { new: true, runValidators: true }).select("-createdBy -verifiedBy").lean();
   const { _id, ...details } = updated as any;
   return NextResponse.json({ ok: true, details });
 }
