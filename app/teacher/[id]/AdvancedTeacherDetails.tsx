@@ -91,6 +91,7 @@ export default function AdvancedTeacherDetails({ teacherId, initial, canEdit, in
       <div><span>Teaching mode</span><strong>{details.teachingMode}</strong></div>
       {details.specializations.length > 0 && <div className="full"><span>Specializations</span><div className="advanced-tags">{details.specializations.map((item) => <span className="tag" key={item}>{item}</span>)}</div></div>}
       {details.languages.length > 0 && <div><span>Languages</span><strong>{details.languages.join(", ")}</strong></div>}
+      {details.bestFor.length > 0 && <div className="full"><span>Best for</span><div className="advanced-tags">{details.bestFor.map((item) => <span className="tag" key={item}>{item}</span>)}</div></div>}
       {details.classLevels.length > 0 && <div><span>Classes / exam levels</span><strong>{details.classLevels.join(", ")}</strong></div>}
       {details.achievements && <div className="full"><span>Achievements</span><strong>{details.achievements}</strong></div>}
       {details.batchInfo && <div className="full"><span>Batch information</span><strong>{details.batchInfo}</strong></div>}
