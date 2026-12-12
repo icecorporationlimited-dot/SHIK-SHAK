@@ -74,7 +74,7 @@ export default function Home() {
           <section className="directory-section" id="explore">
             <Explorer />
           </section>
-        </main>
+        </div>
 
         <aside className="network-rail" aria-label="Community information">
           <section className="rail-card rail-welcome">
