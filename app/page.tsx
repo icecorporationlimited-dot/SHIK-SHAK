@@ -1,3 +1,6 @@
+"use client";
+
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import Explorer from "@/components/Explorer";
 
@@ -9,6 +12,8 @@ const subjects = [
 ];
 
 export default function Home() {
+  const { status } = useSession();
+  const isAuthenticated = status === "authenticated";
   return (
     <div className="network-page">
       <div className="network-grid">
@@ -17,13 +22,13 @@ export default function Home() {
             <span className="sidebar-label">YOUR SPACE</span>
             <Link className="side-link active" href="/"><span className="side-icon">⌂</span> Home</Link>
             <Link className="side-link" href="/#explore"><span className="side-icon">⌕</span> Discover teachers</Link>
-            <Link className="side-link" href="/account"><span className="side-icon">◉</span> My account</Link>
+            {isAuthenticated && <Link className="side-link" href="/account"><span className="side-icon">◉</span> My account</Link>}
           </div>
           <div className="sidebar-divider" />
           <div className="sidebar-block">
             <span className="sidebar-label">QUICK ACCESS</span>
             <Link className="side-link" href="/#subjects"><span className="side-icon">▦</span> Browse subjects</Link>
-            <Link className="side-link" href="/register"><span className="side-icon">＋</span> Join SHIK-SHAK</Link>
+            {!isAuthenticated && status === "unauthenticated" && <Link className="side-link" href="/register"><span className="side-icon">＋</span> Join SHIK-SHAK</Link>}
           </div>
           <div className="sidebar-note">
             <span className="sidebar-note-mark">S</span>
@@ -40,7 +45,7 @@ export default function Home() {
               <p>Meet educators, explore teaching expertise and make informed decisions about your learning journey.</p>
               <div className="welcome-actions">
                 <Link className="btn" href="#explore">Explore teachers <span aria-hidden="true">→</span></Link>
-                <Link className="welcome-secondary" href="/register">Create your account</Link>
+                {isAuthenticated ? <Link className="welcome-secondary" href="/account">Go to your account</Link> : status === "unauthenticated" ? <Link className="welcome-secondary" href="/register">Create your account</Link> : null}
               </div>
             </div>
             <div className="welcome-aside" aria-hidden="true">
@@ -81,7 +86,7 @@ export default function Home() {
             <span className="rail-kicker">WELCOME TO SHIK-SHAK</span>
             <h2>Knowledge is better when it is shared.</h2>
             <p>A place to discover educators and learn from the experiences of other students.</p>
-            <Link href="/register" className="rail-text-link">Be part of the community <span aria-hidden="true">→</span></Link>
+            {isAuthenticated ? <Link href="/account" className="rail-text-link">Visit your account <span aria-hidden="true">→</span></Link> : status === "unauthenticated" ? <Link href="/register" className="rail-text-link">Be part of the community <span aria-hidden="true">→</span></Link> : null}
           </section>
 
           <section className="rail-card">
@@ -99,7 +104,7 @@ export default function Home() {
           <section className="rail-footer">
             <span>SHIK-SHAK</span>
             <p>Made for the people who teach and the people who learn.</p>
-            <Link href="/login">Sign in</Link><span className="rail-dot">·</span><Link href="/register">Join us</Link>
+            {isAuthenticated ? <Link href="/account">My account</Link> : status === "unauthenticated" ? <><Link href="/login">Sign in</Link><span className="rail-dot">·</span><Link href="/register">Join us</Link></> : null}
           </section>
         </aside>
       </div>
