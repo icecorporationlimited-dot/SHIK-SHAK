@@ -4,6 +4,9 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import type { T, R } from "@/lib/types";
 
+const DEFAULT_TEACHER_AVATAR = "https://i.ibb.co/xqzpx2fn/IMG-69b42ed4-386c-4fec-9f3f-b870a816faf7.jpg";
+const VERIFIED_BADGE = "https://i.ibb.co/ds6Mpqgw/verified-symbol-icon.png";
+
 const starStr = (n: number) => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
 
 export default function TeacherCard({ t, onVote, onRefresh }: {
@@ -92,8 +95,8 @@ export default function TeacherCard({ t, onVote, onRefresh }: {
       </div>
       <div className="cbody">
         <h3 className="tname">
-          {t.photoUrl ? <img className="teacher-card-photo" src={t.photoUrl} alt="" /> : <span className="teacher-card-photo teacher-card-fallback">{t.name.slice(0,1).toUpperCase()}</span>}<button className="link" style={{ padding: 0, fontSize: "inherit", color: "inherit" }} onClick={() => router.push(`/teacher/${t._id}`)}>
-            {t.name} {t.verified && <span className="verified-badge" title="Verified teacher" aria-label="Verified teacher">✓</span>}
+          <img className="teacher-card-photo" src={t.photoUrl || DEFAULT_TEACHER_AVATAR} alt="" /><button className="link" style={{ padding: 0, fontSize: "inherit", color: "inherit" }} onClick={() => router.push(`/teacher/${t._id}`)}>
+            {t.name} {t.verified && <img className="verified-badge-image" src={VERIFIED_BADGE} alt="Verified teacher" title="Verified teacher" />}
           </button>
         </h3>
         <div className="tags"><span className="tag">{t.subject}</span><span className="tag">{t.institute}</span><span className="tag">{t.exam}</span></div>

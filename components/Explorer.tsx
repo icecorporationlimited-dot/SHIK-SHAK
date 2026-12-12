@@ -386,7 +386,8 @@ export default function Explorer() {
             />
           ))
         ) : (
-          <div className="empty">
+          <div className="empty empty-search-state">
+            <img className="empty-search-illustration" src="https://i.ibb.co/Mkbp96Gh/IMG-e943d12e-4755-4e55-8dd9-2fd239260e60.jpg" alt="No search results illustration" />
             <h3>No teachers found</h3>
             <p>
               Try changing your filters or register the first teacher
