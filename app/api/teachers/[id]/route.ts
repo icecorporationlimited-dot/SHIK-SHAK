@@ -50,15 +50,14 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!isValidObjectId(id)) return NextResponse.json({ error: "Invalid teacher ID" }, { status: 400 });
   const user = await me();
   if (!user) return NextResponse.json({ error: "Login required." }, { status: 401 });
+  if (user.role !== "admin") return NextResponse.json({ error: "Profile changes must be submitted through Suggest an Edit and approved by an admin." }, { status: 403 });
   const parsed = updateSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success || Object.keys(parsed.data ?? {}).length === 0) return NextResponse.json({ error: "Check the profile details and try again." }, { status: 400 });
   await db();
   const rate = await consumeRateLimit("teacher-profile-edit", String(user.id), 10, 10 * 60_000);
   if (!rate.allowed) return NextResponse.json({ error: "Too many profile updates. Try again later." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } });
-  const existing = await Teacher.findById(id).select("createdBy");
+  const existing = await Teacher.findById(id).select("_id");
   if (!existing) return NextResponse.json({ error: "Teacher not found." }, { status: 404 });
-  const isOwnerTeacher = String(existing.createdBy) === String(user.id) && user.role === "teacher";
-  if (!isOwnerTeacher && user.role !== "admin") return NextResponse.json({ error: "Only the teacher who owns this profile or an admin can edit these details." }, { status: 403 });
   const updated = await Teacher.findByIdAndUpdate(id, { $set: parsed.data }, { new: true, runValidators: true }).select("-createdBy -verifiedBy").lean();
   const { _id, ...details } = updated as any;
   return NextResponse.json({ ok: true, details });
