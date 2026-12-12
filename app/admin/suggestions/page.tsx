@@ -1,0 +1,21 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+type Suggestion={_id:string;createdAt:string;changes:Record<string,unknown>;teacher:null|{_id:string;name:string;subject:string;institute:string;exam:string;current:Record<string,unknown>};submittedBy:{name:string}};
+const LABELS:Record<string,string>={name:"Teacher name",subject:"Subject",exam:"Exam",institute:"Current institute",bio:"Bio",qualification:"Qualification",experienceYears:"Experience years",specializations:"Specializations",languages:"Languages",classLevels:"Class levels",teachingMode:"Teaching mode",achievements:"Achievements",previousInstitutes:"Previous institutes",airProduced:"AIR produced",city:"City",state:"State",batchInfo:"Batch details",feeInfo:"Fee information",demoUrl:"Demo URL"};
+function pretty(v:unknown){if(v===undefined||v===null||v==="")return "—";return typeof v==="string"?v:JSON.stringify(v,null,2);}
+export default function AdminProfileSuggestions(){
+ const {data,status}=useSession();const router=useRouter();const role=(data?.user as {role?:string}|undefined)?.role;
+ const [items,setItems]=useState<Suggestion[]>([]),[error,setError]=useState(""),[busy,setBusy]=useState("");
+ const load=useCallback(async()=>{try{const r=await fetch("/api/admin/profile-suggestions",{cache:"no-store"});const d=await r.json().catch(()=>[]);if(!r.ok)throw new Error(d.error||"Could not load suggestions.");setItems(Array.isArray(d)?d:[]);setError("");}catch(e){setError(e instanceof Error?e.message:"Network error.");}},[]);
+ useEffect(()=>{if(status==="unauthenticated")router.replace("/login");if(role==="admin")void load();},[status,role,router,load]);
+ async function act(id:string,action:"approve"|"reject"){const label=action==="approve"?"approve this change":"reject and permanently delete this suggestion";if(!window.confirm("Are you sure you want to "+label+"?"))return;setBusy(id);setError("");try{const r=await fetch("/api/admin/profile-suggestions/"+id,{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({action})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Action failed.");setItems(old=>old.filter(x=>x._id!==id));}catch(e){setError(e instanceof Error?e.message:"Network error.");}finally{setBusy("");}}
+ if(status==="loading"||(status==="authenticated"&&!role))return <div className="panel">Loading...</div>;
+ if(status==="authenticated"&&role!=="admin")return <div className="panel"><h2>Admin access required</h2></div>;
+ return <section className="admin-suggestions"><div className="section-heading"><div><span className="eyebrow">COMMUNITY MODERATION</span><h1>Profile edit requests</h1><p className="note">Review proposed changes before they become public.</p></div><button className="btn ghost" onClick={()=>void load()}>Refresh</button></div>
+ {error&&<div className="err" role="alert">{error}</div>}<div className="panel"><strong>{items.length} pending suggestions</strong>{!items.length&&<p className="note">No pending suggestions. You're all caught up.</p>}
+ {items.map(s=><article className="suggestion-review" key={s._id}><div className="suggestion-review-head"><div><strong>{s.teacher?.name||"Teacher profile unavailable"}</strong><p className="note">{s.teacher?[s.teacher.subject,s.teacher.institute,s.teacher.exam].filter(Boolean).join(" · "):"Profile unavailable"} · Suggested by {s.submittedBy?.name||"User"}</p></div><small className="note">{new Date(s.createdAt).toLocaleString()}</small></div>
+ {Object.entries(s.changes).map(([key,next])=><div className="suggestion-diff" key={key}><strong>{LABELS[key]||key}</strong><div className="suggestion-diff-grid"><div><small>Current information</small><pre>{pretty(s.teacher?.current?.[key])}</pre></div><div><small>Proposed information</small><pre>{pretty(next)}</pre></div></div></div>)}
+ <div className="suggestion-actions"><button className="btn" disabled={busy===s._id||!s.teacher} onClick={()=>void act(s._id,"approve")}>{busy===s._id?"Working...":"Approve changes"}</button><button className="btn ghost" disabled={busy===s._id} onClick={()=>void act(s._id,"reject")}>Reject & delete</button></div></article>)}</div></section>;
+}
