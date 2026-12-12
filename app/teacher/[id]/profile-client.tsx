@@ -6,8 +6,8 @@ import { useSession } from "next-auth/react";
 import type { R, TeacherDetails } from "@/lib/types";
 import AdvancedTeacherDetails from "./AdvancedTeacherDetails";
 
-const DEFAULT_TEACHER_AVATAR = "${urls.teacher}";
-const VERIFIED_BADGE = "${urls.verified}";
+const DEFAULT_TEACHER_AVATAR = "https://i.ibb.co/xqzpx2fn/IMG-69b42ed4-386c-4fec-9f3f-b870a816faf7.jpg";
+const VERIFIED_BADGE = "https://i.ibb.co/ds6Mpqgw/verified-symbol-icon.png";
 
 type TeacherData = {
   _id: string;
