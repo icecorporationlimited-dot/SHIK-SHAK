@@ -13,6 +13,7 @@ const s = new Schema({
   qualification: { type: String, trim: true, maxlength: 300, default: "" },
   experienceYears: { type: Number, min: 0, max: 60, default: 0 },
   specializations: { type: [String], default: [] },
+  bestFor: { type: [String], default: [] },
   languages: { type: [String], default: [] },
   classLevels: { type: [String], default: [] },
   teachingMode: { type: String, enum: ["Online", "Offline", "Both"], default: "Both" },
